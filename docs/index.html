@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stacks Project Navigator and Dependency Graph</title>
+  <link rel="stylesheet" href="./styles.css?v=20260310c" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <section class="panel hero-panel">
+        <div class="hero-title">Stacks Project</div>
+        <div class="hero-subtitle">Browse the hierarchy, explore dependency graphs, and jump straight to tags.</div>
+      </section>
+
+      <section class="panel search-panel">
+        <div class="panel-title">Search</div>
+        <label class="field-label" for="searchInput">Search by name, tag, or reference</label>
+        <input id="searchInput" type="search" placeholder="For example: Preliminaries / 0000 / 10.1" autocomplete="off" />
+        <div id="searchMeta" class="meta-text">Start typing to match directory nodes or leaf entries.</div>
+        <div id="searchResults" class="search-results empty">No results yet</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Current Location</div>
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div id="currentSummary" class="summary-card empty-state">Initializing data...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Selected Node</div>
+        <div id="nodeSummary" class="summary-card empty-state">Click a graph node to see its details.</div>
+        <section id="nodeContentPanel" class="node-content-panel hidden">
+          <div class="node-content-header">
+            <div>
+              <div class="panel-title">Rendered Content</div>
+              <div id="nodeContentMeta" class="meta-text">The selected node's rendered content will appear here.</div>
+            </div>
+            <a id="nodeContentLink" class="secondary-btn link-btn" href="#" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+          </div>
+          <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load its rendered content.</div>
+        </section>
+      </section>
+    </aside>
+
+    <main class="main-panel">
+      <header class="main-header">
+        <div class="header-actions">
+          <button id="homeBtn" class="secondary-btn">Top Level</button>
+          <button id="upBtn" class="secondary-btn">Up One Level</button>
+        </div>
+        <div class="header-copy">
+          <h1 id="mainTitle">Loading...</h1>
+          <p id="mainSubtitle">Preparing index data</p>
+        </div>
+        <div id="viewControls" class="view-controls"></div>
+      </header>
+
+      <section id="directoryView" class="content-view directory-view"></section>
+
+      <section id="graphView" class="content-view graph-view hidden">
+        <div class="graph-toolbar">
+          <div id="graphStats" class="graph-stats"></div>
+          <div class="legend-row">
+            <span class="legend-pill"><span class="legend-dot current"></span>Current Node</span>
+            <span class="legend-pill"><span class="legend-dot upstream"></span>Upstream Dependencies</span>
+            <span class="legend-pill"><span class="legend-dot downstream"></span>Downstream Dependencies</span>
+          </div>
+        </div>
+        <div id="graphCanvasWrap" class="graph-canvas-wrap">
+          <div id="graphSvg" class="graph-svg" aria-label="dependency graph"></div>
+          <div id="graphHint" class="graph-hint">Graphviz dot layout; scroll to zoom, drag to pan, click a node to highlight it.</div>
+          <div id="graphEmpty" class="graph-empty hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    window.MathJax = {
+      loader: {
+        paths: {
+          xyjax: './vendor/xyjax'
+        },
+        load: ['[xyjax]/xypic']
+      },
+      tex: {
+        packages: {
+          '[+]': ['xypic']
+        },
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: false,
+        ready() {
+          MathJax.startup.defaultReady();
+          window.dispatchEvent(new Event('mathjax-ready'));
+        }
+      }
+    };
+  </script>
+  <script defer src="./vendor/mathjaxpkg/node_modules/mathjax/es5/tex-chtml-full.js?v=20260310c"></script>
+  <script src="./viz-global.js?v=20260310c"></script>
+  <script src="./app.js?v=20260310c"></script>
+</body>
+</html>
