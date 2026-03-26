@@ -2,6 +2,7 @@
   const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
   const stacksBaseUrl = "https://stacks.math.columbia.edu";
   const renderPageVersion = "20260310c";
+  const maxDirectoryDepth = 3;
   const staticIndexUrl = `./data/stacks_index.json?v=${encodeURIComponent(renderPageVersion)}`;
   const storageKeys = {
     labelMode: "stacks-label-mode",
@@ -292,7 +293,9 @@
         apiContentUrl: record.apiContentUrl || "",
         deps: Array.isArray(record.deps) ? record.deps.filter((tag) => typeof tag === "string" && tag) : [],
         children: [],
+        visibleChildren: [],
         isLeaf: false,
+        opensGraph: false,
         searchBlob: ""
       });
     });
@@ -305,7 +308,12 @@
 
     state.itemsByTag.forEach((item) => {
       item.children.sort((left, right) => compareItems(getItem(left), getItem(right)));
+      item.visibleChildren = item.children.filter((childTag) => {
+        const child = getItem(childTag);
+        return child && child.depth <= maxDirectoryDepth;
+      });
       item.isLeaf = item.children.length === 0;
+      item.opensGraph = item.depth >= maxDirectoryDepth || item.visibleChildren.length === 0;
       item.searchBlob = normalizeText([item.tag, item.reference, item.name, item.type, itemLabel(item)].join(" "));
     });
 
@@ -389,7 +397,14 @@
   function currentDirectoryChildren() {
     if (!state.currentTag) return state.rootTags.map(getItem).filter(Boolean);
     const current = getItem(state.currentTag);
-    return current ? current.children.map(getItem).filter(Boolean) : [];
+    return current ? current.visibleChildren.map(getItem).filter(Boolean) : [];
+  }
+
+  function resolveNavigationView(item, preferredView) {
+    if (!item) return "directory";
+    if (preferredView === "directory" && item.opensGraph) return "graph";
+    if (preferredView === "graph" || preferredView === "directory") return preferredView;
+    return item.opensGraph ? "graph" : "directory";
   }
 
   function navigateTo(tag, forceView) {
@@ -406,7 +421,7 @@
     const item = getItem(tag);
     if (!item) return;
     state.currentTag = tag;
-    state.currentView = forceView || (item.isLeaf ? "graph" : "directory");
+    state.currentView = resolveNavigationView(item, forceView);
     setGraphSelection(state.currentView === "graph" ? tag : null);
     state.lastVisibleGraph = null;
     render();
@@ -527,7 +542,7 @@
     const results = searchItems(query);
 
     if (!query.trim()) {
-      refs.searchMeta.textContent = "Start typing to match directory nodes or leaf entries.";
+      refs.searchMeta.textContent = `Start typing to match directory nodes or graph entries up to depth ${maxDirectoryDepth}.`;
       refs.searchResults.className = "search-results empty";
       refs.searchResults.textContent = "No results yet";
       return;
@@ -552,7 +567,7 @@
         <strong>${escapeHtml(itemLabel(item))}</strong>
         <div class="muted-line">${escapeHtml(secondaryLine(item))}</div>
         <div class="pill-row">
-          <span class="meta-pill">${item.isLeaf ? "graph" : "directory"}</span>
+          <span class="meta-pill">${item.opensGraph ? "graph" : "directory"}</span>
           <span class="meta-pill">depth ${escapeHtml(String(item.depth))}</span>
         </div>
       `;
@@ -600,7 +615,7 @@
       chip.type = "button";
       chip.className = `breadcrumb-item${index === all.length - 1 ? " current" : ""}`;
       chip.textContent = itemLabel(item);
-      chip.addEventListener("click", () => navigateTo(tag, item.isLeaf ? "graph" : "directory"));
+      chip.addEventListener("click", () => navigateTo(tag, item.opensGraph ? "graph" : "directory"));
       refs.breadcrumb.appendChild(chip);
     });
   }
@@ -614,10 +629,10 @@
 
     if (!current) {
       refs.mainTitle.textContent = "Top Level";
-      refs.mainSubtitle.textContent = `Browse ${state.rootTags.length} top-level parts, then drill into chapters, sections, subsections, and leaf items.`;
+      refs.mainSubtitle.textContent = `Browse ${state.rootTags.length} top-level parts, then drill into chapters, sections, and subsections before opening dependency graphs.`;
     } else if (state.currentView === "directory") {
       refs.mainTitle.textContent = itemLabel(current);
-      refs.mainSubtitle.textContent = `This directory contains ${current.children.length} items.`;
+      refs.mainSubtitle.textContent = `This directory contains ${current.visibleChildren.length} items.`;
     } else {
       refs.mainTitle.textContent = itemLabel(current);
       refs.mainSubtitle.textContent = "";
@@ -744,7 +759,7 @@
       refs.currentSummary.className = "summary-card";
       refs.currentSummary.innerHTML = `
         <div class="summary-title">Top Level</div>
-        <div class="summary-subtitle">There are ${state.rootTags.length} top-level parts. Open a branch to drill down into leaf entries and their dependency graphs.</div>
+        <div class="summary-subtitle">There are ${state.rootTags.length} top-level parts. Open a branch to drill down to depth 3, then switch into dependency graphs.</div>
         <div class="pill-row">
           <span class="meta-pill">total nodes ${state.itemsByTag.size}</span>
           <span class="meta-pill">top-level parts ${state.rootTags.length}</span>
@@ -761,7 +776,7 @@
       <div class="pill-row">
         <span class="meta-pill">depth ${current.depth}</span>
         <span class="meta-pill">path ${lineage.length}</span>
-        <span class="meta-pill">${current.isLeaf ? "leaf entry" : `children ${current.children.length}`}</span>
+        <span class="meta-pill">${current.opensGraph ? "graph entry" : `children ${current.visibleChildren.length}`}</span>
       </div>
     `;
   }
@@ -774,14 +789,14 @@
       return;
     }
 
-    const actionLabel = detail.isLeaf ? "Open graph" : "Open directory";
+    const actionLabel = detail.opensGraph ? "Open graph" : "Open directory";
     refs.nodeSummary.className = "summary-card";
     refs.nodeSummary.innerHTML = `
       <div class="summary-title">${escapeHtml(itemLabel(detail))}</div>
       <div class="summary-subtitle">${escapeHtml(secondaryLine(detail))}</div>
       <div class="pill-row">
-        <span class="meta-pill">${detail.isLeaf ? "leaf" : "directory"}</span>
-        <span class="meta-pill">children ${detail.children.length}</span>
+        <span class="meta-pill">${detail.opensGraph ? "graph entry" : "directory"}</span>
+        <span class="meta-pill">children ${detail.visibleChildren.length}</span>
         <span class="meta-pill">deps ${detail.deps.length}</span>
       </div>
       <div class="summary-actions">
@@ -793,7 +808,7 @@
 
     const button = document.getElementById("openSelectedBtn");
     if (button) {
-      button.addEventListener("click", () => navigateTo(detail.tag, detail.isLeaf ? "graph" : "directory"));
+      button.addEventListener("click", () => navigateTo(detail.tag, detail.opensGraph ? "graph" : "directory"));
     }
   }
 
@@ -940,9 +955,11 @@
       try {
         window.MathJax.typesetClear([refs.nodeContentBody]);
       } catch (error) {
+        console.error("MathJax typesetClear failed", error);
       }
     }
-    window.MathJax.typesetPromise([refs.nodeContentBody]).catch(() => {
+    window.MathJax.typesetPromise([refs.nodeContentBody]).catch((error) => {
+      console.error("MathJax typeset failed for node content", error, refs.nodeContentBody.innerHTML);
     });
   }
 
@@ -1059,8 +1076,8 @@
     const children = currentDirectoryChildren();
     const title = current ? `Children of ${itemLabel(current)}` : "Top Level";
     const description = current
-      ? "Click a child item to keep drilling down. Leaf entries open the dependency graph directly."
-      : `Start from the ${state.rootTags.length} top-level parts and drill down to leaf entries, which open the dependency graph view.`;
+      ? `Click a child item to keep drilling down. Directory navigation stops at depth ${maxDirectoryDepth}; deeper items open the dependency graph directly.`
+      : `Start from the ${state.rootTags.length} top-level parts and drill down to depth ${maxDirectoryDepth}, where entries open the dependency graph view.`;
 
     refs.directoryView.innerHTML = `
       <div class="directory-header">
@@ -1079,7 +1096,7 @@
         <div class="card-title">${escapeHtml(itemLabel(item))}</div>
         <div class="card-subtitle">${escapeHtml(secondaryLine(item))}</div>
         <div class="card-footer">
-          <span class="status-chip">${item.isLeaf ? "Open Graph" : `${item.children.length} children`}</span>
+          <span class="status-chip">${item.opensGraph ? "Open Graph" : `${item.visibleChildren.length} children`}</span>
           <span class="status-chip">depth ${escapeHtml(String(item.depth))}</span>
         </div>
       `;
