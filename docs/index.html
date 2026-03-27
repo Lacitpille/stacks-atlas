@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stacks Project Navigator and Dependency Graph</title>
-  <link rel="stylesheet" href="./styles.css?v=20260310c" />
+  <link rel="stylesheet" href="./styles.css?v=20260326e" />
 </head>
 <body>
   <div class="app-shell">
@@ -23,12 +23,6 @@
       </section>
 
       <section class="panel">
-        <div class="panel-title">Current Location</div>
-        <div id="breadcrumb" class="breadcrumb"></div>
-        <div id="currentSummary" class="summary-card empty-state">Initializing data...</div>
-      </section>
-
-      <section class="panel">
         <div class="panel-title">Selected Node</div>
         <div id="nodeSummary" class="summary-card empty-state">Click a graph node to see its details.</div>
         <section id="nodeContentPanel" class="node-content-panel hidden">
@@ -41,6 +35,12 @@
           </div>
           <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load its rendered content.</div>
         </section>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Current Location</div>
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div id="currentSummary" class="summary-card empty-state">Initializing data...</div>
       </section>
     </aside>
 
@@ -95,6 +95,13 @@
         processEscapes: true,
         tags: 'ams'
       },
+      chtml: {
+        displayOverflow: 'linebreak',
+        linebreaks: {
+          inline: true,
+          width: 'container'
+        }
+      },
       options: {
         skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
       },
@@ -107,8 +114,8 @@
       }
     };
   </script>
-  <script defer src="./vendor/mathjaxpkg/node_modules/mathjax/es5/tex-chtml-full.js?v=20260310c"></script>
-  <script src="./viz-global.js?v=20260310c"></script>
-  <script src="./app.js?v=20260310c"></script>
+  <script defer src="./vendor/mathjaxpkg/node_modules/mathjax/es5/tex-chtml-full.js?v=20260326e"></script>
+  <script src="./viz-global.js?v=20260326e"></script>
+  <script src="./app.js?v=20260326e"></script>
 </body>
 </html>

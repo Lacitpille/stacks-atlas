@@ -1,7 +1,7 @@
 (function () {
   const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
   const stacksBaseUrl = "https://stacks.math.columbia.edu";
-  const renderPageVersion = "20260310c";
+  const renderPageVersion = "20260326e";
   const maxDirectoryDepth = 3;
   const staticIndexUrl = `./data/stacks_index.json?v=${encodeURIComponent(renderPageVersion)}`;
   const storageKeys = {
@@ -22,7 +22,6 @@
     { value: "600", label: "600" },
     { value: "all", label: "all" }
   ];
-  const graphZoomStep = 1.18;
 
   const refs = {
     searchInput: document.getElementById("searchInput"),
@@ -667,7 +666,7 @@
   }
 
   function buildLabelModeControl() {
-    const group = createControlGroup("Node Label");
+    const group = createControlGroup("Node Label", { className: "control-group label-mode-control" });
     group.appendChild(createSegmentedControl(labelModeOptions.map((entry) => ({
       label: entry.label,
       active: state.labelMode === entry.value,
@@ -683,7 +682,7 @@
   }
 
   function buildDepthControl(maxAvailableDepth, effectiveDepth) {
-    const group = createControlGroup("Build Depth", { tagName: "label", className: "control-group range-control" });
+    const group = createControlGroup("Build Depth", { tagName: "label", className: "control-group range-control depth-control" });
     const depthInput = document.createElement("input");
     depthInput.type = "range";
     depthInput.className = "depth-slider";
@@ -707,7 +706,7 @@
   }
 
   function buildNodeLimitControl() {
-    const group = createControlGroup("Node Limit", { tagName: "label" });
+    const group = createControlGroup("Node Limit", { tagName: "label", className: "control-group node-limit-control" });
     const limitSelect = document.createElement("select");
     nodeLimitOptions.forEach((entry) => {
       const option = document.createElement("option");
@@ -726,16 +725,6 @@
     return group;
   }
 
-  function buildZoomControl() {
-    const group = createControlGroup("Zoom");
-    group.appendChild(createSegmentedControl([
-      { label: "-", active: false, onClick: () => updateGraphZoom(state.graphZoom / graphZoomStep) },
-      { label: `${Math.round(state.graphZoom * 100)}%`, active: true, onClick: () => updateGraphZoom(1) },
-      { label: "+", active: false, onClick: () => updateGraphZoom(state.graphZoom * graphZoomStep) }
-    ]));
-    return group;
-  }
-
   function renderViewControls() {
     refs.viewControls.innerHTML = "";
     if (state.currentView !== "graph") return;
@@ -748,8 +737,7 @@
     refs.viewControls.append(
       buildLabelModeControl(),
       buildDepthControl(maxAvailableDepth, effectiveDepth),
-      buildNodeLimitControl(),
-      buildZoomControl()
+      buildNodeLimitControl()
     );
   }
 
@@ -951,6 +939,9 @@
   function typesetNodeContent() {
     if (!refs.nodeContentBody) return;
     if (!window.MathJax || typeof window.MathJax.typesetPromise !== "function") return;
+    if (typeof window.MathJax.texReset === "function") {
+      window.MathJax.texReset();
+    }
     if (typeof window.MathJax.typesetClear === "function") {
       try {
         window.MathJax.typesetClear([refs.nodeContentBody]);
@@ -1402,7 +1393,6 @@
       <span class="stat-pill">rendered edges ${visibleGraph.renderedEdgeCount}</span>
       <span class="stat-pill">build depth ${depthLabel}</span>
       <span class="stat-pill">layout Graphviz dot</span>
-      <span class="stat-pill">zoom ${Math.round(state.graphZoom * 100)}%</span>
     `;
   }
 
