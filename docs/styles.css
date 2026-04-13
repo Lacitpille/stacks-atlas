@@ -419,14 +419,12 @@ input[type="search"]::placeholder {
   color: var(--muted);
 }
 
-.pill-row,
-.breadcrumb {
+.pill-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.breadcrumb-item,
 .meta-pill,
 .legend-pill,
 .stat-pill {
@@ -448,18 +446,6 @@ input[type="search"]::placeholder {
   font-family: "Consolas", "SFMono-Regular", Monaco, monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
-}
-
-.breadcrumb-item {
-  font-size: 12px;
-}
-
-.breadcrumb-item.current {
-  background:
-    linear-gradient(135deg, rgba(233, 199, 166, 0.86), rgba(255, 244, 228, 0.95));
-  border-color: rgba(176, 104, 47, 0.2);
-  color: var(--accent-strong);
-  font-weight: 700;
 }
 
 .summary-card {

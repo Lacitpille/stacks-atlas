@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stacks Project Navigator and Dependency Graph</title>
   <link rel="stylesheet" href="./styles.css?v=20260326e" />
 </head>
+
 <body>
   <div class="app-shell">
     <aside class="sidebar">
@@ -17,7 +19,8 @@
       <section class="panel search-panel">
         <div class="panel-title">Search</div>
         <label class="field-label" for="searchInput">Search by name, tag, or reference</label>
-        <input id="searchInput" type="search" placeholder="For example: Preliminaries / 0000 / 10.1" autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="For example: Preliminaries / 0000 / 10.1"
+          autocomplete="off" />
         <div id="searchMeta" class="meta-text">Start typing to match directory nodes or leaf entries.</div>
         <div id="searchResults" class="search-results empty">No results yet</div>
       </section>
@@ -31,17 +34,14 @@
               <div class="panel-title">Rendered Content</div>
               <div id="nodeContentMeta" class="meta-text">The selected node's rendered content will appear here.</div>
             </div>
-            <a id="nodeContentLink" class="secondary-btn link-btn" href="#" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+            <a id="nodeContentLink" class="secondary-btn link-btn" href="#" target="_blank"
+              rel="noopener noreferrer">Open in New Tab</a>
           </div>
-          <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load its rendered content.</div>
+          <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load its rendered
+            content.</div>
         </section>
       </section>
 
-      <section class="panel">
-        <div class="panel-title">Current Location</div>
-        <div id="breadcrumb" class="breadcrumb"></div>
-        <div id="currentSummary" class="summary-card empty-state">Initializing data...</div>
-      </section>
     </aside>
 
     <main class="main-panel">
@@ -70,7 +70,8 @@
         </div>
         <div id="graphCanvasWrap" class="graph-canvas-wrap">
           <div id="graphSvg" class="graph-svg" aria-label="dependency graph"></div>
-          <div id="graphHint" class="graph-hint">Graphviz dot layout; scroll to zoom, drag to pan, click a node to highlight it.</div>
+          <div id="graphHint" class="graph-hint">Graphviz dot layout; scroll to zoom, drag to pan, click a node to
+            highlight it.</div>
           <div id="graphEmpty" class="graph-empty hidden"></div>
         </div>
       </section>
@@ -118,4 +119,5 @@
   <script src="./viz-global.js?v=20260326e"></script>
   <script src="./app.js?v=20260326e"></script>
 </body>
+
 </html>

@@ -27,8 +27,6 @@
     searchInput: document.getElementById("searchInput"),
     searchMeta: document.getElementById("searchMeta"),
     searchResults: document.getElementById("searchResults"),
-    breadcrumb: document.getElementById("breadcrumb"),
-    currentSummary: document.getElementById("currentSummary"),
     nodeSummary: document.getElementById("nodeSummary"),
     homeBtn: document.getElementById("homeBtn"),
     upBtn: document.getElementById("upBtn"),
@@ -326,11 +324,8 @@
     refs.mainTitle.textContent = title;
     refs.mainSubtitle.textContent = message;
     refs.mainSubtitle.hidden = !message;
-    refs.currentSummary.className = "summary-card empty-state";
-    refs.currentSummary.textContent = message;
     refs.nodeSummary.className = "summary-card empty-state";
     refs.nodeSummary.textContent = "Static data is still loading.";
-    refs.breadcrumb.innerHTML = "";
     refs.searchMeta.textContent = message;
     refs.searchResults.className = "search-results empty";
     refs.searchResults.textContent = "";
@@ -576,9 +571,7 @@
   }
 
   function render() {
-    renderBreadcrumb();
     renderHeader();
-    renderCurrentSummary();
     renderDetailPanels();
     renderSearchResults();
 
@@ -596,27 +589,6 @@
   function renderDetailPanels() {
     renderNodeSummary();
     renderSelectedContent();
-  }
-
-  function renderBreadcrumb() {
-    refs.breadcrumb.innerHTML = "";
-    const home = document.createElement("button");
-    home.type = "button";
-    home.className = "breadcrumb-item";
-    home.textContent = "Top Level";
-    home.addEventListener("click", () => navigateTo(null));
-    refs.breadcrumb.appendChild(home);
-
-    getLineage(state.currentTag).forEach((tag, index, all) => {
-      const item = getItem(tag);
-      if (!item) return;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = `breadcrumb-item${index === all.length - 1 ? " current" : ""}`;
-      chip.textContent = itemLabel(item);
-      chip.addEventListener("click", () => navigateTo(tag, item.opensGraph ? "graph" : "directory"));
-      refs.breadcrumb.appendChild(chip);
-    });
   }
 
   function renderHeader() {
@@ -739,34 +711,6 @@
       buildDepthControl(maxAvailableDepth, effectiveDepth),
       buildNodeLimitControl()
     );
-  }
-
-  function renderCurrentSummary() {
-    const current = getItem(state.currentTag);
-    if (!current) {
-      refs.currentSummary.className = "summary-card";
-      refs.currentSummary.innerHTML = `
-        <div class="summary-title">Top Level</div>
-        <div class="summary-subtitle">There are ${state.rootTags.length} top-level parts. Open a branch to drill down to depth 3, then switch into dependency graphs.</div>
-        <div class="pill-row">
-          <span class="meta-pill">total nodes ${state.itemsByTag.size}</span>
-          <span class="meta-pill">top-level parts ${state.rootTags.length}</span>
-        </div>
-      `;
-      return;
-    }
-
-    const lineage = getLineage(current.tag);
-    refs.currentSummary.className = "summary-card";
-    refs.currentSummary.innerHTML = `
-      <div class="summary-title">${escapeHtml(itemLabel(current))}</div>
-      <div class="summary-subtitle">${escapeHtml(secondaryLine(current))}</div>
-      <div class="pill-row">
-        <span class="meta-pill">depth ${current.depth}</span>
-        <span class="meta-pill">path ${lineage.length}</span>
-        <span class="meta-pill">${current.opensGraph ? "graph entry" : `children ${current.visibleChildren.length}`}</span>
-      </div>
-    `;
   }
 
   function renderNodeSummary() {
