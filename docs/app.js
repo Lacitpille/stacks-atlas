@@ -1431,7 +1431,7 @@
 
   function updateGraphZoom(nextZoom, anchor) {
     const previousZoom = state.graphZoom;
-    const resolvedZoom = Math.round(clamp(nextZoom, 0.01, 5) * 100) / 100;
+    const resolvedZoom = Math.round(clamp(nextZoom, 0.05, 5) * 1000) / 1000;
     if (resolvedZoom === previousZoom) return;
 
     const rect = refs.graphSvg.getBoundingClientRect();
@@ -1472,7 +1472,7 @@
     const safeWidth = Math.max(bounds.width - 56, 120);
     const safeHeight = Math.max(bounds.height - 56, 120);
     const scale = Math.min(safeWidth / layout.width, safeHeight / layout.height, 1);
-    state.graphZoom = Math.round(clamp(scale, 0.01, 5) * 100) / 100;
+    state.graphZoom = Math.round(clamp(scale, 0.05, 5) * 1000) / 1000;
     state.transform.x = (bounds.width - layout.width * state.graphZoom) / 2;
     state.transform.y = (bounds.height - layout.height * state.graphZoom) / 2;
     applyGraphZoom();
