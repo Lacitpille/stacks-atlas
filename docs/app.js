@@ -8,7 +8,8 @@
     labelMode: "stacks-label-mode",
     maxBuildDepth: "stacks-max-build-depth",
     nodeLimit: "stacks-node-limit",
-    graphZoom: "stacks-graph-zoom"
+    graphZoom: "stacks-graph-zoom",
+    sidebarWidth: "stacks-sidebar-width"
   };
   const defaultContentMeta = "The selected node's rendered content will appear here.";
   const defaultContentMessage = "Select a graph node to load its rendered content.";
@@ -40,8 +41,14 @@
     nodeContentPanel: document.getElementById("nodeContentPanel"),
     openSelectedBtn: document.getElementById("openSelectedBtn"),
     nodeContentBody: document.getElementById("nodeContentBody"),
-    nodeContentLink: document.getElementById("nodeContentLink")
+    nodeContentLink: document.getElementById("nodeContentLink"),
+    sidebarResizer: document.getElementById("sidebarResizer")
   };
+
+  const savedSidebarWidth = window.localStorage.getItem(storageKeys.sidebarWidth);
+  if (savedSidebarWidth && Number.isFinite(Number(savedSidebarWidth))) {
+    document.documentElement.style.setProperty('--sidebar-width', `${Math.max(300, Number(savedSidebarWidth))}px`);
+  }
 
   function readStoredNumber(key, fallback, options = {}) {
     const { min = -Infinity, max = Infinity, round = false } = options;
@@ -448,6 +455,42 @@
   }
 
   function bindEvents() {
+    let isResizing = false;
+
+    refs.sidebarResizer.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      isResizing = true;
+      refs.sidebarResizer.classList.add("is-resizing");
+      document.body.style.userSelect = "none";
+      refs.sidebarResizer.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    refs.sidebarResizer.addEventListener("pointermove", (event) => {
+      if (!isResizing) return;
+      const sidebarRect = document.querySelector(".sidebar").getBoundingClientRect();
+      const newWidth = Math.max(300, Math.min(event.clientX - sidebarRect.left, window.innerWidth - 400));
+      document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
+    });
+
+    const stopResizing = (event) => {
+      if (!isResizing) return;
+      isResizing = false;
+      refs.sidebarResizer.classList.remove("is-resizing");
+      document.body.style.userSelect = "";
+      try {
+        refs.sidebarResizer.releasePointerCapture(event.pointerId);
+      } catch (e) {}
+      
+      const currentWidth = document.documentElement.style.getPropertyValue('--sidebar-width').replace('px', '');
+      if (currentWidth) {
+        window.localStorage.setItem(storageKeys.sidebarWidth, currentWidth);
+      }
+    };
+
+    refs.sidebarResizer.addEventListener("pointerup", stopResizing);
+    refs.sidebarResizer.addEventListener("pointercancel", stopResizing);
+
     refs.homeBtn.addEventListener("click", () => navigateTo(null));
     refs.upBtn.addEventListener("click", () => {
       const current = getItem(state.currentTag);

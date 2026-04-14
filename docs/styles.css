@@ -47,7 +47,7 @@ body {
 /* Sidebar */
 .sidebar {
   width: var(--sidebar-width);
-  border-right: 1px solid var(--line);
+  border-right: none;
   display: flex;
   flex-direction: column;
   background: rgba(255, 255, 255, 0.2);
@@ -55,6 +55,33 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   gap: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-resizer {
+  width: 6px;
+  background: transparent;
+  cursor: col-resize;
+  z-index: 10;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  width: 1px;
+  height: 100%;
+  background: var(--line);
+  transition: all 0.2s;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer.is-resizing::after {
+  width: 3px;
+  background: var(--accent);
 }
 
 .hero-panel {
