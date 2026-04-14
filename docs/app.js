@@ -27,7 +27,6 @@
     searchInput: document.getElementById("searchInput"),
     searchMeta: document.getElementById("searchMeta"),
     searchResults: document.getElementById("searchResults"),
-    nodeSummary: document.getElementById("nodeSummary"),
     homeBtn: document.getElementById("homeBtn"),
     upBtn: document.getElementById("upBtn"),
     mainTitle: document.getElementById("mainTitle"),
@@ -35,12 +34,11 @@
     viewControls: document.getElementById("viewControls"),
     directoryView: document.getElementById("directoryView"),
     graphView: document.getElementById("graphView"),
-    graphStats: document.getElementById("graphStats"),
     graphCanvasWrap: document.getElementById("graphCanvasWrap"),
     graphSvg: document.getElementById("graphSvg"),
     graphEmpty: document.getElementById("graphEmpty"),
     nodeContentPanel: document.getElementById("nodeContentPanel"),
-    nodeContentMeta: document.getElementById("nodeContentMeta"),
+    openSelectedBtn: document.getElementById("openSelectedBtn"),
     nodeContentBody: document.getElementById("nodeContentBody"),
     nodeContentLink: document.getElementById("nodeContentLink")
   };
@@ -324,8 +322,6 @@
     refs.mainTitle.textContent = title;
     refs.mainSubtitle.textContent = message;
     refs.mainSubtitle.hidden = !message;
-    refs.nodeSummary.className = "summary-card empty-state";
-    refs.nodeSummary.textContent = "Static data is still loading.";
     refs.searchMeta.textContent = message;
     refs.searchResults.className = "search-results empty";
     refs.searchResults.textContent = "";
@@ -458,6 +454,13 @@
       navigateTo(current && current.parent ? current.parent : null, "directory");
     });
 
+    refs.openSelectedBtn.addEventListener("click", () => {
+      const detail = getDetailItem();
+      if (detail) {
+        navigateTo(detail.tag, detail.opensGraph ? "graph" : "directory");
+      }
+    });
+
     refs.searchInput.addEventListener("input", renderSearchResults);
     refs.searchInput.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
@@ -488,6 +491,15 @@
       if (!refs.nodeContentBody || !refs.nodeContentBody.querySelector(".api-content-html")) return;
       typesetNodeContent();
     });
+
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        if (state.currentView === "graph" && state.lastVisibleGraph) {
+          applyGraphZoom();
+        }
+      });
+      observer.observe(refs.graphCanvasWrap);
+    }
   }
 
   function searchItems(query) {
@@ -536,9 +548,9 @@
     const results = searchItems(query);
 
     if (!query.trim()) {
-      refs.searchMeta.textContent = `Start typing to match directory nodes or graph entries up to depth ${maxDirectoryDepth}.`;
+      refs.searchMeta.textContent = "";
       refs.searchResults.className = "search-results empty";
-      refs.searchResults.textContent = "No results yet";
+      refs.searchResults.textContent = "";
       return;
     }
 
@@ -587,7 +599,6 @@
   }
 
   function renderDetailPanels() {
-    renderNodeSummary();
     renderSelectedContent();
   }
 
@@ -711,37 +722,6 @@
       buildDepthControl(maxAvailableDepth, effectiveDepth),
       buildNodeLimitControl()
     );
-  }
-
-  function renderNodeSummary() {
-    const detail = getDetailItem();
-    if (!detail || state.currentView !== "graph") {
-      refs.nodeSummary.className = "summary-card empty-state";
-      refs.nodeSummary.textContent = "Click a graph node to see its details.";
-      return;
-    }
-
-    const actionLabel = detail.opensGraph ? "Open graph" : "Open directory";
-    refs.nodeSummary.className = "summary-card";
-    refs.nodeSummary.innerHTML = `
-      <div class="summary-title">${escapeHtml(itemLabel(detail))}</div>
-      <div class="summary-subtitle">${escapeHtml(secondaryLine(detail))}</div>
-      <div class="pill-row">
-        <span class="meta-pill">${detail.opensGraph ? "graph entry" : "directory"}</span>
-        <span class="meta-pill">children ${detail.visibleChildren.length}</span>
-        <span class="meta-pill">deps ${detail.deps.length}</span>
-      </div>
-      <div class="summary-actions">
-        <button id="openSelectedBtn" type="button">${actionLabel}</button>
-        <a class="secondary-btn link-btn" href="${escapeHtml(resolveApiContentUrl(detail))}" target="_blank" rel="noopener noreferrer">Open content</a>
-        <a class="secondary-btn link-btn" href="${escapeHtml(resolveTagUrl(detail))}" target="_blank" rel="noopener noreferrer">Open tag page</a>
-      </div>
-    `;
-
-    const button = document.getElementById("openSelectedBtn");
-    if (button) {
-      button.addEventListener("click", () => navigateTo(detail.tag, detail.opensGraph ? "graph" : "directory"));
-    }
   }
 
   const proseInlineMathStopWords = new Set([
@@ -915,7 +895,6 @@
   function resetSelectedContent() {
     refs.nodeContentPanel.classList.add("hidden");
     refs.nodeContentLink.setAttribute("href", "#");
-    refs.nodeContentMeta.textContent = defaultContentMeta;
     setNodeContentBody("node-content-body empty-state", { text: defaultContentMessage });
   }
 
@@ -973,7 +952,7 @@
 
   function renderSelectedContent() {
     const detail = getDetailItem();
-    if (!refs.nodeContentPanel || !refs.nodeContentBody || !refs.nodeContentMeta || !refs.nodeContentLink) return;
+    if (!refs.nodeContentPanel || !refs.nodeContentBody || !refs.nodeContentLink || !refs.openSelectedBtn) return;
 
     if (!detail || state.currentView !== "graph") {
       resetSelectedContent();
@@ -982,7 +961,10 @@
 
     refs.nodeContentPanel.classList.remove("hidden");
     refs.nodeContentLink.setAttribute("href", resolveTagUrl(detail));
-    refs.nodeContentMeta.textContent = `${itemLabel(detail)} | ${detail.tag}`;
+
+    refs.openSelectedBtn.textContent = detail.opensGraph ? "Open Graph" : "Open Directory";
+    // Optional: only show the button if it's not already the main item in the graph
+    refs.openSelectedBtn.hidden = detail.tag === state.currentTag;
 
     const cached = state.contentCache.get(detail.tag);
     if (!cached) {
@@ -1327,19 +1309,6 @@
     return state.graphvizPromise;
   }
 
-  function renderGraphStats(visibleGraph) {
-    const depthLabel = `${visibleGraph.effectiveBuildDepth} / ${visibleGraph.maxAvailableDepth} hops`;
-
-    refs.graphStats.innerHTML = `
-      <span class="stat-pill">total nodes ${visibleGraph.meta.nodeCount}</span>
-      <span class="stat-pill">total edges ${visibleGraph.meta.edgeCount}</span>
-      <span class="stat-pill">rendered nodes ${visibleGraph.renderedNodeCount}</span>
-      <span class="stat-pill">rendered edges ${visibleGraph.renderedEdgeCount}</span>
-      <span class="stat-pill">build depth ${depthLabel}</span>
-      <span class="stat-pill">layout Graphviz dot</span>
-    `;
-  }
-
   function updateMaxBuildDepth(nextDepth, options = {}) {
     const resolvedDepth = Math.max(1, Math.round(Number(nextDepth) || 1));
     if (resolvedDepth === state.maxBuildDepth) return;
@@ -1361,7 +1330,6 @@
       setGraphSelection(target.tag);
     }
 
-    renderGraphStats(visibleGraph);
     renderDetailPanels();
     if (!preserveControls) renderViewControls();
 
@@ -1402,7 +1370,6 @@
         refs.graphSvg.replaceChildren(imported);
         if (graphChanged) {
           fitGraphToViewport({ width: state.graphBaseWidth, height: state.graphBaseHeight });
-          renderGraphStats(visibleGraph);
           if (!preserveControls) renderViewControls();
         } else {
           applyGraphZoom();
@@ -1445,13 +1412,6 @@
     state.transform.y = anchorY - graphY * resolvedZoom;
     savePreferences();
     applyGraphZoom();
-    renderGraphStats(state.lastVisibleGraph || {
-      meta: { nodeCount: 0, edgeCount: 0 },
-      renderedNodeCount: 0,
-      renderedEdgeCount: 0,
-      effectiveBuildDepth: state.maxBuildDepth,
-      maxAvailableDepth: state.maxBuildDepth
-    });
     renderViewControls();
   }
 

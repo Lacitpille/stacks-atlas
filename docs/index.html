@@ -18,28 +18,23 @@
 
       <section class="panel search-panel">
         <div class="panel-title">Search</div>
-        <label class="field-label" for="searchInput">Search by name, tag, or reference</label>
-        <input id="searchInput" type="search" placeholder="For example: Preliminaries / 0000 / 10.1"
-          autocomplete="off" />
-        <div id="searchMeta" class="meta-text">Start typing to match directory nodes or leaf entries.</div>
-        <div id="searchResults" class="search-results empty">No results yet</div>
+        <input id="searchInput" type="search" placeholder="For example: Preliminaries / 0000 / 10.1" autocomplete="off" />
+        <div id="searchMeta" class="meta-text"></div>
+        <div id="searchResults" class="search-results empty"></div>
       </section>
 
-      <section class="panel">
-        <div class="panel-title">Selected Node</div>
-        <div id="nodeSummary" class="summary-card empty-state">Click a graph node to see its details.</div>
-        <section id="nodeContentPanel" class="node-content-panel hidden">
-          <div class="node-content-header">
-            <div>
-              <div class="panel-title">Rendered Content</div>
-              <div id="nodeContentMeta" class="meta-text">The selected node's rendered content will appear here.</div>
-            </div>
-            <a id="nodeContentLink" class="secondary-btn link-btn" href="#" target="_blank"
-              rel="noopener noreferrer">Open in New Tab</a>
+      <section id="nodeContentPanel" class="panel node-content-panel hidden">
+        <header class="panel-header-row">
+          <div class="header-main">
+            <div class="panel-title">Rendered Content</div>
           </div>
-          <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load its rendered
-            content.</div>
-        </section>
+          <div class="header-actions">
+            <button id="openSelectedBtn" class="primary-btn small-btn">Open Graph</button>
+            <a id="nodeContentLink" class="secondary-btn icon-only" href="#" target="_blank"
+              rel="noopener noreferrer" title="Open in New Tab">↗</a>
+          </div>
+        </header>
+        <div id="nodeContentBody" class="node-content-body empty-state">Select a graph node to load content.</div>
       </section>
     </aside>
 
@@ -59,14 +54,6 @@
       <section id="directoryView" class="content-view directory-view"></section>
 
       <section id="graphView" class="content-view graph-view hidden">
-        <div class="graph-toolbar">
-          <div id="graphStats" class="graph-stats"></div>
-          <div class="legend-row">
-            <span class="legend-pill"><span class="legend-dot current"></span>Current Node</span>
-            <span class="legend-pill"><span class="legend-dot upstream"></span>Upstream Dependencies</span>
-            <span class="legend-pill"><span class="legend-dot downstream"></span>Downstream Dependencies</span>
-          </div>
-        </div>
         <div id="graphCanvasWrap" class="graph-canvas-wrap">
           <div id="graphSvg" class="graph-svg" aria-label="dependency graph"></div>
           <div id="graphHint" class="graph-hint">Graphviz dot layout; scroll to zoom, drag to pan, click a node to
