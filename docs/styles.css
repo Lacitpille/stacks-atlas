@@ -254,10 +254,6 @@ input[type="search"]::placeholder {
   animation-delay: 0.14s;
 }
 
-.sidebar .panel:nth-of-type(4) {
-  animation-delay: 0.2s;
-}
-
 .panel::before {
   content: "";
   position: absolute;
@@ -438,11 +434,6 @@ input[type="search"]::placeholder {
     linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(239, 244, 250, 0.82));
   color: #27425e;
   box-shadow: 0 4px 12px rgba(24, 37, 54, 0.05);
-}
-
-.meta-pill,
-.legend-pill,
-.stat-pill {
   font-family: "Consolas", "SFMono-Regular", Monaco, monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -1270,127 +1261,6 @@ input[type="search"]::placeholder {
 .secondary-btn {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 249, 252, 0.9));
-}
-
-.graph-edge {
-  fill: none;
-  stroke: #b3c5d8;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.82;
-}
-
-.graph-edge.muted {
-  opacity: 0.12;
-}
-
-.graph-edge.upstream {
-  stroke: var(--blue);
-  stroke-width: 2.8;
-  opacity: 1;
-}
-
-.graph-edge.downstream {
-  stroke: var(--green);
-  stroke-width: 2.8;
-  opacity: 1;
-}
-
-.graph-node {
-  cursor: grab;
-}
-
-.graph-node circle {
-  fill: #7188a7;
-  stroke: #dfe6f0;
-  stroke-width: 1.4;
-  transition: 0.15s ease;
-}
-
-.graph-node.dragging {
-  cursor: grabbing;
-}
-
-.graph-node.dragging circle {
-  stroke: #123f69;
-  stroke-width: 4;
-  filter: drop-shadow(0 10px 14px rgba(18, 63, 105, 0.22));
-}
-
-.graph-node text {
-  fill: #1e3047;
-  font-size: 11px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  pointer-events: none;
-}
-
-.graph-node.target circle,
-.graph-node.selected circle {
-  stroke: var(--accent);
-  stroke-width: 4;
-}
-
-.graph-node.target circle {
-  fill: #f3c66f;
-}
-
-.graph-node.selected circle {
-  fill: #ffd791;
-}
-
-.graph-node.upstream circle {
-  fill: var(--blue);
-}
-
-.graph-node.downstream circle {
-  fill: var(--green);
-}
-
-.graph-node.upstream text,
-.graph-node.downstream text,
-.graph-node.target text,
-.graph-node.selected text {
-  fill: #ffffff;
-}
-
-.graph-node.muted {
-  opacity: 0.18;
-}
-
-.graph-node.section circle,
-.graph-node.chapter circle,
-.graph-node.part circle,
-.graph-node.subsection circle {
-  fill: #5d8dbd;
-}
-
-.graph-node.definition circle {
-  fill: #e4a94b;
-}
-
-.graph-node.lemma circle,
-.graph-node.proposition circle,
-.graph-node.theorem circle,
-.graph-node.corollary circle {
-  fill: #6f87a5;
-}
-
-.graph-node.remark circle,
-.graph-node.remarks circle,
-.graph-node.example circle,
-.graph-node.exercise circle,
-.graph-node.situation circle {
-  fill: #5f8c6f;
-}
-
-.graph-node.equation circle {
-  fill: #8f77b8;
-}
-
-.graph-node.unknown circle {
-  fill: #7e8fa5;
 }
 
 @keyframes panel-rise {

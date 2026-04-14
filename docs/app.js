@@ -71,7 +71,7 @@
     labelMode: window.localStorage.getItem(storageKeys.labelMode) || "name",
     maxBuildDepth: readStoredNumber(storageKeys.maxBuildDepth, 5, { min: 1, round: true }),
     nodeLimit: readStoredNodeLimit(),
-    graphZoom: readStoredNumber(storageKeys.graphZoom, 1, { min: 0.01, max: 5 }),
+    graphZoom: readStoredNumber(storageKeys.graphZoom, 1, { min: 0.05, max: 5 }),
     graphCache: new Map(),
     lastVisibleGraph: null,
     graphvizPromise: null,
