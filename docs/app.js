@@ -30,6 +30,8 @@
     searchResults: document.getElementById("searchResults"),
     homeBtn: document.getElementById("homeBtn"),
     upBtn: document.getElementById("upBtn"),
+    prevBtn: document.getElementById("prevBtn"),
+    nextBtn: document.getElementById("nextBtn"),
     mainTitle: document.getElementById("mainTitle"),
     mainSubtitle: document.getElementById("mainSubtitle"),
     viewControls: document.getElementById("viewControls"),
@@ -497,6 +499,30 @@
       navigateTo(current && current.parent ? current.parent : null, "directory");
     });
 
+    if (refs.prevBtn) {
+      refs.prevBtn.addEventListener("click", () => {
+        const current = getItem(state.currentTag);
+        if (!current) return;
+        const siblings = current.parent ? getItem(current.parent).children : state.rootTags;
+        const currentIndex = siblings.indexOf(state.currentTag);
+        if (currentIndex > 0) {
+          navigateTo(siblings[currentIndex - 1]);
+        }
+      });
+    }
+
+    if (refs.nextBtn) {
+      refs.nextBtn.addEventListener("click", () => {
+        const current = getItem(state.currentTag);
+        if (!current) return;
+        const siblings = current.parent ? getItem(current.parent).children : state.rootTags;
+        const currentIndex = siblings.indexOf(state.currentTag);
+        if (currentIndex >= 0 && currentIndex < siblings.length - 1) {
+          navigateTo(siblings[currentIndex + 1]);
+        }
+      });
+    }
+
     refs.openSelectedBtn.addEventListener("click", () => {
       const detail = getDetailItem();
       if (detail) {
@@ -651,6 +677,17 @@
     document.body.classList.toggle("graph-focus-mode", isGraphView);
     refs.homeBtn.disabled = !current;
     refs.upBtn.disabled = !current;
+
+    let hasPrev = false;
+    let hasNext = false;
+    if (current) {
+      const siblings = current.parent ? getItem(current.parent).children : state.rootTags;
+      const currentIndex = siblings.indexOf(state.currentTag);
+      if (currentIndex > 0) hasPrev = true;
+      if (currentIndex >= 0 && currentIndex < siblings.length - 1) hasNext = true;
+    }
+    if (refs.prevBtn) refs.prevBtn.disabled = !hasPrev;
+    if (refs.nextBtn) refs.nextBtn.disabled = !hasNext;
 
     if (!current) {
       refs.mainTitle.textContent = "Top Level";
@@ -922,7 +959,7 @@
   }
 
   function refreshSelectedContentFor(tag) {
-    const activeDetail = getDetailItem();
+    const activeDetail = state.currentView === "graph" ? getDetailItem() : getItem(state.currentTag);
     if (activeDetail && activeDetail.tag === tag) renderSelectedContent();
   }
 
@@ -994,10 +1031,10 @@
   }
 
   function renderSelectedContent() {
-    const detail = getDetailItem();
+    const detail = state.currentView === "graph" ? getDetailItem() : getItem(state.currentTag);
     if (!refs.nodeContentPanel || !refs.nodeContentBody || !refs.nodeContentLink || !refs.openSelectedBtn) return;
 
-    if (!detail || state.currentView !== "graph") {
+    if (!detail) {
       resetSelectedContent();
       return;
     }
@@ -1007,7 +1044,7 @@
 
     refs.openSelectedBtn.textContent = detail.opensGraph ? "Open Graph" : "Open Directory";
     // Optional: only show the button if it's not already the main item in the graph
-    refs.openSelectedBtn.hidden = detail.tag === state.currentTag;
+    refs.openSelectedBtn.hidden = detail.tag === state.currentTag && state.currentView === "graph";
 
     const cached = state.contentCache.get(detail.tag);
     if (!cached) {
